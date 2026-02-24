@@ -26,7 +26,7 @@ class LoggedInGrant extends AbstractGrant
     /**
      * {@inheritdoc}
      */
-    public function respondToAccessTokenRequest(ServerRequestInterface $request, ResponseTypeInterface $responseType, DateInterval $accessTokenTTL)
+    public function respondToAccessTokenRequest(ServerRequestInterface $request, ResponseTypeInterface $responseType, DateInterval $accessTokenTTL): ResponseTypeInterface
     {
         // Validate request
         $client = $this->validateClient($request);
@@ -47,7 +47,7 @@ class LoggedInGrant extends AbstractGrant
     /**
      * {@inheritdoc}
      */
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return 'logged_in_grant';
     }
@@ -58,7 +58,7 @@ class LoggedInGrant extends AbstractGrant
      *
      * @throws OAuthServerException
      */
-    protected function validateUser(ServerRequestInterface $request)
+    protected function validateUser(ServerRequestInterface $request): UserEntityInterface
     {
         $laravelRequest = new Request($request->getParsedBody());
         $user = $this->getUserEntityByRequest($laravelRequest);
@@ -79,7 +79,7 @@ class LoggedInGrant extends AbstractGrant
      *
      * @throws \League\OAuth2\Server\Exception\OAuthServerException
      */
-    protected function getUserEntityByRequest(Request $request)
+    protected function getUserEntityByRequest(Request $request): ?User
     {
         if (is_null($model = config('auth.providers.users.model'))) {
             throw OAuthServerException::serverError('Unable to determine user model from configuration.');

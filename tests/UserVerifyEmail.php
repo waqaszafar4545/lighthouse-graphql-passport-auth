@@ -9,7 +9,7 @@ use Joselfonseca\LighthouseGraphQLPassport\HasLoggedInTokens;
 use Joselfonseca\LighthouseGraphQLPassport\MustVerifyEmailGraphQL;
 use Laravel\Passport\HasApiTokens;
 
-class UserVerifyEmail extends Authenticatable implements MustVerifyEmail
+class UserVerifyEmail extends Authenticatable implements MustVerifyEmail, \Laravel\Passport\Contracts\OAuthenticatable
 {
     use HasApiTokens;
     use Notifiable;

@@ -11,7 +11,7 @@ use Laravel\Passport\HasApiTokens;
 /**
  * Class User.
  */
-class User extends Authenticatable
+class User extends Authenticatable implements \Laravel\Passport\Contracts\OAuthenticatable
 {
     use HasApiTokens;
     use Notifiable;

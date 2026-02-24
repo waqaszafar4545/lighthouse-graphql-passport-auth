@@ -4,9 +4,11 @@ namespace Joselfonseca\LighthouseGraphQLPassport\GraphQL\Mutations;
 
 use GraphQL\Type\Definition\ResolveInfo;
 use Joselfonseca\LighthouseGraphQLPassport\Events\UserRefreshedToken;
+use Laravel\Passport\Passport;
 use Lcobucci\JWT\Configuration;
-use Lcobucci\JWT\Signer\Blake2b;
 use Lcobucci\JWT\Signer\Key\InMemory;
+use Lcobucci\JWT\Signer\Rsa\Sha256;
+use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 /**
@@ -47,23 +49,31 @@ class RefreshToken extends BaseAuthResolver
      */
     public function parseToken($accessToken)
     {
-        // since we are generating the token in an internal request, there
-        // is no need to verify signature to extract the sub claim
-        $appKey = explode(':', config('app.key'));
+        $publicKeyPath = Passport::keyPath('oauth-public.key');
 
-        if (! isset($appKey[1])) {
+        if (! file_exists($publicKeyPath)) {
             return false;
         }
 
+        $publicKeyContents = file_get_contents($publicKeyPath);
+
+        $signer = new Sha256();
+
         $config = Configuration::forSymmetricSigner(
-            new Blake2b(),
-            InMemory::base64Encoded($appKey[1])
+            $signer,
+            InMemory::plainText('empty', 'empty')
         );
 
-        $token = $config->parser()->parse((string) $accessToken);
+        $config->setValidationConstraints(
+            new SignedWith($signer, InMemory::plainText($publicKeyContents))
+        );
 
-        $claims = $token->claims();
+        try {
+            $token = $config->parser()->parse((string) $accessToken);
+        } catch (\Throwable $e) {
+            return false;
+        }
 
-        return $claims->get('sub');
+        return $token->claims()->get('sub');
     }
 }

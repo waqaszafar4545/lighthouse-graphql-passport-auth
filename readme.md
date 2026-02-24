@@ -1,4 +1,4 @@
-Lighthouse GraphQL Passport Auth (Laravel ^7.0 / Lighthouse ^4.0)
+Lighthouse GraphQL Passport Auth (Laravel ^11.0 / Lighthouse ^6.0 / Passport ^12.0|^13.0)
 ===============================================
 
 [![Total Downloads](https://poser.pugx.org/joselfonseca/lighthouse-graphql-passport-auth/downloads.svg)](https://packagist.org/packages/joselfonseca/lighthouse-graphql-passport-auth)
@@ -7,6 +7,13 @@ Lighthouse GraphQL Passport Auth (Laravel ^7.0 / Lighthouse ^4.0)
 
 GraphQL mutations for Laravel Passport using Lighthouse PHP.
 
+## Requirements
+
+- PHP 8.2+
+- Laravel 11.35+
+- Laravel Passport 12.x or 13.x
+- Lighthouse 6.x
+
 ## Tutorial
 
 You can see [this tutorial](https://lighthouse-php-auth.com/tutorials/getting-started/) for installation and usage.
@@ -14,6 +21,10 @@ You can see [this tutorial](https://lighthouse-php-auth.com/tutorials/getting-st
 ## Documentation
 
 Find the detailed documentation in [the documentation site](https://lighthouse-php-auth.com/)
+
+## Upgrading to Laravel Passport 13
+
+If you're upgrading to Laravel Passport 13, please see the [Passport 13 Upgrade Guide](UPGRADE-PASSPORT-13.md) for detailed instructions.
 
 ## Change log
 

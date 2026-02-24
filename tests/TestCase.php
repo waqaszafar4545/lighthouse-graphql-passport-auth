@@ -79,7 +79,21 @@ class TestCase extends Orchestra
     public function createClient()
     {
         $this->artisan('migrate');
-        $client = app(ClientRepository::class)->createPasswordGrantClient(null, 'test', 'http://localhost');
+        $clientRepository = app(ClientRepository::class);
+        
+        if (method_exists($clientRepository, 'createPasswordGrantClient')) {
+            $reflection = new \ReflectionMethod($clientRepository, 'createPasswordGrantClient');
+            $parameters = $reflection->getParameters();
+            
+            if (count($parameters) >= 3 && $parameters[0]->getName() === 'userId') {
+                $client = $clientRepository->createPasswordGrantClient(null, 'test', 'http://localhost');
+            } else {
+                $client = $clientRepository->createPasswordGrantClient('test', null, true);
+            }
+        } else {
+            throw new \RuntimeException('createPasswordGrantClient method not found');
+        }
+        
         config()->set('lighthouse-graphql-passport.client_id', $client->id);
         config()->set('lighthouse-graphql-passport.client_secret', $client->secret);
     }
@@ -89,7 +103,16 @@ class TestCase extends Orchestra
      */
     public function createClientPersonal($user)
     {
-        $client = app(ClientRepository::class)->createPersonalAccessClient($user->id, 'test', 'http://localhost');
+        $clientRepository = app(ClientRepository::class);
+        
+        if (method_exists($clientRepository, 'createPersonalAccessGrantClient')) {
+            $client = $clientRepository->createPersonalAccessGrantClient('test', null);
+        } elseif (method_exists($clientRepository, 'createPersonalAccessClient')) {
+            $client = $clientRepository->createPersonalAccessClient($user->id, 'test', 'http://localhost');
+        } else {
+            throw new \RuntimeException('Personal access client creation method not found');
+        }
+        
         config()->set('lighthouse-graphql-passport.client_id', $client->id);
         config()->set('lighthouse-graphql-passport.client_secret', $client->secret);
     }

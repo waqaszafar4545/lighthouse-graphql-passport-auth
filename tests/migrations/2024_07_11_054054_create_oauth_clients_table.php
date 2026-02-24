@@ -12,7 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('oauth_clients', function (Blueprint $table) {
+            // Passport 13 uses UUID primary keys by default
+            // For backward compatibility with Passport 12, use bigIncrements
+            // To use Passport 13 structure, uncomment the uuid line and comment bigIncrements
             $table->bigIncrements('id');
+            // $table->uuid('id')->primary();
+            
+            // Passport 12 structure (backward compatible with Passport 13)
             $table->unsignedBigInteger('user_id')->nullable()->index();
             $table->string('name');
             $table->string('secret', 100)->nullable();
@@ -22,6 +28,17 @@ return new class extends Migration
             $table->boolean('password_client');
             $table->boolean('revoked');
             $table->timestamps();
+            
+            // Passport 13 native structure (uncomment to use):
+            // $table->uuid('id')->primary();
+            // $table->nullableMorphs('owner');
+            // $table->string('name');
+            // $table->string('secret')->nullable();
+            // $table->string('provider')->nullable();
+            // $table->text('redirect_uris');
+            // $table->text('grant_types');
+            // $table->boolean('revoked');
+            // $table->timestamps();
         });
     }
 
